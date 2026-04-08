@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Generate AI policies quickly and beautifully.">
+<title>PolicyGen AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --primary-color: #0a66c2;
+        --secondary-color: #004182;
+        --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        --text-dark: #333;
+        --text-light: #666;
+        --card-bg: rgba(255, 255, 255, 0.9);
+        --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        --border-radius: 12px;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg-gradient);
+        color: var(--text-dark);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    header {
+        width: 100%;
+        background: var(--primary-color);
+        color: white;
+        padding: 24px 20px;
+        text-align: center;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+    }
+
+    header h1 {
+        margin: 0;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+    }
+
+    .container {
+        width: 100%;
+        max-width: 800px;
+        margin: 40px auto;
+        padding: 0 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 30px;
+    }
+
+    .form-card {
+        background: var(--card-bg);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: var(--border-radius);
+        padding: 30px;
+        box-shadow: var(--shadow);
+        transition: transform 0.3s ease;
+    }
+
+    .form-card:hover {
+        transform: translateY(-2px);
+    }
+
+    .input-group {
+        margin-bottom: 20px;
+    }
+
+    .input-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: var(--text-dark);
+    }
+
+    input, select {
+        width: 100%;
+        padding: 14px;
+        font-size: 16px;
+        font-family: inherit;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        outline: none;
+    }
+
+    input:focus, select:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(10, 102, 194, 0.1);
+    }
+
+    button {
+        width: 100%;
+        background: linear-gradient(90deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+        color: white;
+        border: none;
+        padding: 16px;
+        font-size: 18px;
+        font-weight: 600;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    button:hover {
+        box-shadow: 0 6px 20px rgba(10, 102, 194, 0.4);
+        transform: translateY(-2px);
+    }
+
+    button:active {
+        transform: translateY(1px);
+    }
+
+    .output {
+        background: var(--card-bg);
+        backdrop-filter: blur(10px);
+        padding: 30px;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+        display: none;
+        animation: fadeIn 0.5s ease-out;
+        line-height: 1.6;
+    }
+
+    .output h2, .output h3 {
+        color: var(--primary-color);
+        margin-top: 0;
+    }
+
+    .loader {
+        display: none;
+        text-align: center;
+        margin: 20px 0;
+    }
+
+    .spinner {
+        width: 40px;
+        height: 40px;
+        border: 4px solid rgba(10, 102, 194, 0.2);
+        border-left-color: var(--primary-color);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin: 0 auto;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>PolicyGen AI</h1>
+</header>
+
+<div class="container">
+    <div class="form-card">
+        <div class="input-group">
+            <label for="companyName">Company Name</label>
+            <input type="text" id="companyName" placeholder="Enter company name" value="Acme Corp">
+        </div>
+        
+        <div class="input-group">
+            <label for="policyType">Policy Type</label>
+            <select id="policyType">
+                <option value="Remote Work Policy">Remote Work Policy</option>
+                <option value="Data Privacy Policy">Data Privacy Policy</option>
+                <option value="Code of Conduct">Code of Conduct</option>
+                <option value="Sick Leave Policy">Sick Leave Policy</option>
+            </select>
+        </div>
+        
+        <button id="generateBtn">Generate Policy</button>
+    </div>
+
+    <div class="loader" id="loader">
+        <div class="spinner"></div>
+        <p style="margin-top: 10px; color: var(--text-light); font-weight: 600;">AI is crafting your policy...</p>
+    </div>
+
+    <div class="output" id="output">
+        <!-- AI output will be rendered here -->
+    </div>
+</div>
+
+<script>
+    document.getElementById('generateBtn').addEventListener('click', async () => {
+        const companyName = document.getElementById('companyName').value;
+        const policyType = document.getElementById('policyType').value;
+        const outputDiv = document.getElementById('output');
+        const loader = document.getElementById('loader');
+        
+        if (!companyName) {
+            alert('Please enter a company name!');
+            return;
+        }
+
+        // Reset state
+        outputDiv.style.display = 'none';
+        loader.style.display = 'block';
+
+        try {
+            const response = await fetch('/generate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ companyName, policyType })
+            });
+
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+
+            const data = await response.json();
+            
+            // Artificial delay for better UX
+            loader.style.display = 'none';
+            outputDiv.innerHTML = data.policy;
+            outputDiv.style.display = 'block';
+            
+            // Scroll to output
+            outputDiv.scrollIntoView({ behavior: 'smooth' });
+
+        } catch (error) {
+            console.error('Error:', error);
+            loader.style.display = 'none';
+            alert('Failed to generate policy. Make sure the server is running.');
+        }
+    });
+</script>
+
+</body>
+</html>
